@@ -1,0 +1,23 @@
+name: Screenshots (temporary branch, never merge)
+on:
+  push:
+    branches: [tmp/clinicflow-shots]
+permissions:
+  contents: write
+jobs:
+  shots:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: clinicflow/frontend } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: clinicflow/frontend/package-lock.json }
+      - run: npm ci && npm run build
+      - run: npx playwright install --with-deps chromium webkit
+      - run: npm run test:e2e
+      - if: always()
+        run: |
+          mkdir -p ../../shots && cp screenshots/*.png ../../shots/
+          git config user.name github-actions[bot]; git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add -f ../../shots && git commit -qm "Screenshots" && git push
