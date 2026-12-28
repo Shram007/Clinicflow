@@ -76,6 +76,6 @@ export function makeDemoNote(transcript: string): SoapNote {
     objective: parts.objective.join(" "),
     assessment: parts.assessment.join(" "),
     plan: parts.plan.join(" "),
-    summary: shorten([parts.assessment[0] ?? parts.subjective[0], parts.plan[0]].filter(Boolean).join(" "), 200),
+    summary: shorten([parts.subjective[0], parts.plan[0]].filter(Boolean).join(" "), 200),
   };
 }
