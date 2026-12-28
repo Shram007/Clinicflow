@@ -20,7 +20,7 @@ describe("makeDemoNote", () => {
       objective: "A1c 8.1, up from 7.4. BP 128/78.",
       assessment: "Diabetes not at goal.",
       plan: "Increase metformin from 500 to 1000 milligrams twice a day. Recheck A1c in three months.",
-      summary: "Diabetes not at goal. Increase metformin from 500 to 1000 milligrams twice a day.",
+      summary: "Follow-up for type 2 diabetes. Increase metformin from 500 to 1000 milligrams twice a day.",
     });
   });
 

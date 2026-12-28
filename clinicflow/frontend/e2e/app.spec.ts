@@ -1,7 +1,13 @@
 import { expect, test, type Page } from "@playwright/test";
 
-const shot = (page: Page, name: string) =>
-  page.screenshot({ path: `screenshots/${name}-${test.info().project.name}.png`, fullPage: true });
+async function shot(page: Page, name: string) {
+  await page.evaluate(() => window.scrollTo(0, 0)); // keeps the sticky header at the top
+  await page.screenshot({
+    path: `screenshots/${name}-${test.info().project.name}.png`,
+    fullPage: true,
+    animations: "disabled",
+  });
+}
 
 /** CI has no voices, so record what the page asks the browser to say. */
 async function fakeVoice(page: Page) {

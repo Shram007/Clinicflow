@@ -33,7 +33,7 @@ export function NoteView({ visit, as: Heading = "h2" }: { visit: Visit; as?: "h1
 
       {voice.error && (
         <p role="alert" className="mt-3 text-sm text-destructive">
-          This browser has no voice installed, so it can't read the note aloud.
+          This browser couldn't read the note aloud.
         </p>
       )}
       {visit.fallback && (

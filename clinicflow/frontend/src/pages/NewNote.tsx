@@ -49,7 +49,7 @@ export function NewNote() {
 
   return (
     <>
-      <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+      <h1 className="text-balance text-3xl font-bold tracking-tight sm:text-4xl">
         <span className="gradient-text">Voice note in, SOAP note out</span>
       </h1>
       <p className="mt-2 min-h-14 max-w-2xl text-lg text-muted-foreground">
@@ -115,7 +115,7 @@ export function NewNote() {
           {visit ? (
             <NoteView key={visit.id} visit={visit} />
           ) : (
-            <p className="hidden rounded-lg border border-dashed p-10 text-center text-muted-foreground lg:block">
+            <p className="hidden min-h-[27rem] place-items-center rounded-lg border border-dashed text-muted-foreground lg:grid">
               The note appears here.
             </p>
           )}
