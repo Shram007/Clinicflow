@@ -9,7 +9,6 @@ lerna-debug.log*
 
 # Dependencies
 node_modules
-package-lock.json
 
 # Build outputs
 dist
@@ -44,3 +43,10 @@ htmlcov/
 
 # Env files
 clinicflow/.env
+
+# Generated
+eval-report.md
+test-results
+playwright-report
+clinicflow/frontend/screenshots
+*.tsbuildinfo

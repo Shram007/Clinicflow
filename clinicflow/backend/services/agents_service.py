@@ -1,14 +1,16 @@
 import os
 import time
 from datetime import date
-import json
-from openai import OpenAI
-from ..schemas.visit import VisitDetail
+
+from pydantic import ValidationError
+
 from ..observability import get_logger, record_llm_call
+from ..schemas.visit import SoapNote, VisitDetail
+from .openai_client import get_client
 
 log = get_logger()
 
-client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+DEFAULT_VISIT_MODEL = "gpt-6-luna"
 
 PROMPTS: dict[str, str] = {
     "v1": (
@@ -30,71 +32,76 @@ if ACTIVE_PROMPT_VERSION not in PROMPTS:
         f"Choose from: {list(PROMPTS)}"
     )
 
-def generate_visit_from_transcript(transcript: str, visit_id: int) -> VisitDetail:
-    prompt = (
-        f"Transcript:\n{transcript}\n\n"
-        "Respond in strict JSON with keys:\n"
-        "- title (string)\n"
-        "- subjective (string)\n"
-        "- objective (string)\n"
-        "- assessment (string)\n"
-        "- plan (string)\n"
-        "- summary (string)\n"
+# Strict schema: the API may only answer with these six string keys.
+SOAP_RESPONSE_FORMAT = {
+    "type": "json_schema",
+    "json_schema": {
+        "name": "soap_note",
+        "strict": True,
+        "schema": {
+            "type": "object",
+            "properties": {key: {"type": "string"} for key in SoapNote.model_fields},
+            "required": list(SoapNote.model_fields),
+            "additionalProperties": False,
+        },
+    },
+}
+
+
+def _raw_transcript_note(transcript: str) -> SoapNote:
+    return SoapNote(
+        title="Clinical visit",
+        subjective=transcript,
+        objective="",
+        assessment="",
+        plan="",
+        summary=transcript[:200],
     )
 
-    log.info("llm_call_start", visit_id=visit_id, prompt_version=ACTIVE_PROMPT_VERSION)
+
+def generate_visit_from_transcript(
+    transcript: str, visit_id: int, prompt_version: str | None = None
+) -> VisitDetail:
+    version = prompt_version or ACTIVE_PROMPT_VERSION
+    log.info("llm_call_start", visit_id=visit_id, prompt_version=version)
     start = time.perf_counter()
     try:
-        resp = client.chat.completions.create(
-            model=os.getenv("VISIT_MODEL", "gpt-4o-mini"),
+        resp = get_client().chat.completions.create(
+            model=os.getenv("VISIT_MODEL", DEFAULT_VISIT_MODEL),
             messages=[
-                {"role": "system", "content": PROMPTS[ACTIVE_PROMPT_VERSION]},
-                {"role": "user", "content": prompt},
+                {"role": "system", "content": PROMPTS[version]},
+                {"role": "user", "content": f"Transcript:\n{transcript}"},
             ],
-            temperature=0.2,
+            response_format=SOAP_RESPONSE_FORMAT,
         )
     except Exception as exc:
         log.error("visit_generation_failed", visit_id=visit_id, error=str(exc))
         raise
     latency_ms = (time.perf_counter() - start) * 1000
 
-    usage = resp.usage
-    if usage is not None:
+    if resp.usage is not None:
         record_llm_call(
             model=resp.model,
-            input_tokens=usage.prompt_tokens,
-            output_tokens=usage.completion_tokens,
-            total_tokens=usage.total_tokens,
+            input_tokens=resp.usage.prompt_tokens,
+            output_tokens=resp.usage.completion_tokens,
+            total_tokens=resp.usage.total_tokens,
             latency_ms=latency_ms,
             visit_id=visit_id,
         )
 
-    content = resp.choices[0].message.content
+    fallback = False
     try:
-        data = json.loads(content)
-    except Exception:
-        log.warning(
-            "visit_generation_fallback",
-            visit_id=visit_id,
-            reason="json_parse_failed",
-        )
-        data = {
-            "title": "Clinical visit",
-            "subjective": transcript,
-            "objective": "",
-            "assessment": "",
-            "plan": "",
-            "summary": transcript[:200],
-        }
+        # A refusal comes back with no content, which also lands in the fallback.
+        note = SoapNote.model_validate_json(resp.choices[0].message.content or "")
+    except ValidationError:
+        log.warning("visit_generation_fallback", visit_id=visit_id, reason="invalid_soap_json")
+        note = _raw_transcript_note(transcript)
+        fallback = True
 
-    today = date.today().isoformat()
     return VisitDetail(
         id=visit_id,
-        title=data.get("title", "Clinical visit"),
-        date=today,
-        summary=data.get("summary", transcript[:200]),
-        subjective=data.get("subjective", ""),
-        objective=data.get("objective", ""),
-        assessment=data.get("assessment", ""),
-        plan=data.get("plan", ""),
+        date=date.today().isoformat(),
+        prompt_version=version,
+        fallback=fallback,
+        **note.model_dump(),
     )

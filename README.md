@@ -1,119 +1,79 @@
-ClinicFlow Skeleton
+# ClinicFlow
 
-Overview
-- Turns doctor voice notes into structured clinical documentation.
-- Frontend: React + Vite + TypeScript with Tailwind and shadcn/ui.
-- Backend: FastAPI exposing health, visits, and voice upload endpoints.
+Turns a doctor's voice note into a structured SOAP note and reads it back.
 
-Project Layout
-- Backend: `clinicflow/backend`
-  - Entrypoint: `backend/main.py`
-  - Routers: `backend/api/routes_health.py`, `backend/api/routes_visits.py`, `backend/api/routes_voice.py`
-  - Schemas: `backend/schemas/visit.py`
-- Frontend: `clinicflow/frontend`
-  - App: `src/App.tsx`, pages: `src/pages/Index.tsx`, `src/pages/Visits.tsx`
-  - Components: `src/components/MicRecorder.tsx`, `src/components/VisitCard.tsx`, `src/components/PageContainer.tsx`
-  - Dev config: `vite.config.ts` (proxy `/api` to backend)
+**[Try the demo](https://clinicflow-skeleton.vercel.app)** with a made-up dictation. The demo has no AI behind it: simple rules in your browser sort the sentences, so it costs nothing and sends nothing anywhere. With an OpenAI key, the app below uses real models.
 
-Backend Endpoints
-- `GET /api/health` – service status
-- `GET /api/visits` – list of visit summaries
-- `GET /api/visits/{visit_id}` – visit detail
-- `POST /api/voice/upload` – accepts audio (`multipart/form-data` field `file`) and optional `visit_id`
-  - Saves to `clinicflow/audio/{visit_id}.<ext>`
-  - Transcribes using OpenAI Whisper if `OPENAI_API_KEY` is set; otherwise returns placeholder text
+> Made-up patients only. This is a portfolio project, not for clinical use.
 
-Prerequisites
-- Python 3.9+
-- Node.js 18+
+## How it works
 
-Setup
-- Python env and deps
-  - `py -3 -m venv .venv`
-  - `.venv\Scripts\python -m pip install --upgrade pip`
-  - `.venv\Scripts\python -m pip install fastapi uvicorn pydantic python-multipart`
-  - Optional STT: `.venv\Scripts\python -m pip install openai`
-- Frontend deps
-  - `cd clinicflow/frontend`
-  - `npm install`
+| Stage | What runs | In the public demo |
+|---|---|---|
+| 1. Speech to text | OpenAI `gpt-transcribe` | You type, or pick a sample |
+| 2. SOAP note | OpenAI `gpt-6-luna` | Keyword rules in the browser |
+| 3. Read aloud | The browser's own voice | The same |
 
-Environment Variables
-- `OPENAI_API_KEY` (optional) – enables Whisper transcription in `/api/voice/upload`
-- Recommended for production:
-  - `ALLOWED_ORIGINS` – comma-separated CORS origins (backend)
- - Copy `clinicflow/.env.example` → `clinicflow/.env` and fill values (do not commit secrets)
+- **JSON only:** a strict schema holds the model to six string keys: title, subjective, objective, assessment, plan and summary. The backend checks the reply again.
+- **Nothing gets lost:** if a reply is still unusable, the visit keeps the raw transcript and says so.
+- **Recordings aren't kept:** audio stays in memory while it is transcribed. Visits are in memory too, and are gone after a restart.
+- **Prompt versions:** `PROMPT_VERSION` picks a prompt, and every note records which one wrote it.
 
-- Run (Development)
-- Backend (from `clinicflow`):
-  - Simple: `.venv\Scripts\python -m backend`
-    - Uses `BACKEND_HOST`/`BACKEND_PORT` env vars if set
-    - Auto-selects a free port (starts at 8000)
-    - Enable reload: `RELOAD=1 .venv\Scripts\python -m backend`
-  - Advanced: `.venv\Scripts\python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000`
-- Frontend (from `clinicflow/frontend`):
-  - `npm run dev` (Vite dev server)
-  - Open `http://localhost:8081/`
-  - Vite proxy forwards `/api/*` to `http://127.0.0.1:8000`
+## Run it
 
-Voice Note Flow
-- On `/`:
-  - Click Start Recording to capture mic audio
-  - Click Stop Recording to upload `audio/webm` to `/api/voice/upload`
-  - Transcript appears in an editable textarea
-  - Click “Run ClinicFlow” (placeholder)
-
-Production Notes
-- Avoid hard-coded API hosts; use relative `/api` paths and proxy/gateway in front of services
-- Tighten CORS with explicit origins via env variable
-- Consider persistent storage (S3/object storage) for audio files
-- Add provider abstraction for STT (OpenAI Whisper, Deepgram, local Whisper)
-- Implement file size limits, content-type checks, and request logging
-
-Testing and Quality
-- Add unit tests for routers and schema validation
-- Integrate React Query for data fetching and caching on pages
-- Use loading skeletons and error toasts for better UX
-
-Key Files to Review
-- `backend/api/routes_voice.py` – upload + transcription
-- `frontend/src/components/MicRecorder.tsx` – recording and upload
-- `frontend/vite.config.ts` – proxy config for `/api`
-
-Pin Backend Port for Production Compatibility
-- To keep frontend proxy (`/api` → `127.0.0.1:8000`) aligned and mirror production behavior, set a fixed backend port.
-- Windows PowerShell:
-  - `Set-Item -Path Env:BACKEND_PORT -Value 8000`
-  - `Set-Item -Path Env:BACKEND_HOST -Value 127.0.0.1`
-  - `.venv\Scripts\python -m backend`
-- macOS/Linux:
-  - `export BACKEND_PORT=8000 BACKEND_HOST=127.0.0.1`
-  - `.venv/\Scripts/python -m backend`
-- Notes:
-  - With `BACKEND_PORT=8000`, Vite’s dev proxy requires no changes.
-  - In production, keep the API behind a reverse proxy and serve the frontend under the same domain to avoid CORS.
-
-## MCP Server
-
-`clinicflow/backend/mcp_server.py` exposes clinical documentation tools as [Model Context Protocol](https://modelcontextprotocol.io/) callable tools over stdio JSON-RPC 2.0.
-
-### Tools exposed
-
-| Tool | Description |
-|------|-------------|
-| `generate_soap_note` | Generate a SOAP note from a voice transcript |
-| `list_visits` | List all stored visit summaries |
-| `get_visit` | Retrieve a single visit by ID |
-
-### Run the MCP server
+With Docker, on http://localhost:8000:
 
 ```bash
-python clinicflow/backend/mcp_server.py
+docker build -t clinicflow .
+docker run -p 8000:8000 clinicflow                          # demo rules
+docker run -p 8000:8000 -e OPENAI_API_KEY=... clinicflow    # real models
 ```
 
-The server reads JSON-RPC 2.0 requests from `stdin` and writes responses to `stdout` — compatible with any MCP host (Claude Desktop, Cursor, etc.).
-
-### Smoke test (no API key required)
+For development, with Python 3.10+ and Node 22, on http://localhost:8081:
 
 ```bash
-python clinicflow/backend/tests/test_mcp_server.py
+pip install -r clinicflow/backend/requirements-dev.txt
+BACKEND_PORT=8000 python -m clinicflow.backend
+
+cd clinicflow/frontend
+npm ci
+npm run dev
+```
+
+Settings are in [.env.example](.env.example). Copy it to `clinicflow/.env`.
+
+## Evals
+
+A second model grades each note against its dictation for faithfulness, completeness, placement and safety. It first has to catch notes with planted mistakes, so a careless judge fails the run. [How the evals work](clinicflow/evals/README.md)
+
+The pipeline runs for every GitHub release once the repository has an `OPENAI_API_KEY` secret. **It hasn't been run against a real model yet, so there are no scores to show.**
+
+## Checks
+
+Every pull request runs:
+
+- the backend tests, with a stand-in for the model
+- lint, type checks and tests for the frontend
+- a build of the Docker image, then browser tests against the running container on a laptop, an Android phone and an iPhone screen
+
+Vercel deploys the frontend when a pull request is merged to `main`.
+
+## API
+
+| Endpoint | What it does |
+|---|---|
+| `GET /api/health` | Status, and whether a key is set |
+| `GET /api/health/metrics` | Model calls, tokens, latency and estimated cost since the start |
+| `POST /api/voice/upload` | Audio file in, transcript out |
+| `POST /api/visits` | Transcript in, saved SOAP note out |
+| `GET /api/visits`, `GET /api/visits/{id}` | Saved visits |
+
+`python clinicflow/backend/mcp_server.py` offers `generate_soap_note`, `list_visits` and `get_visit` to MCP hosts such as Claude Desktop and Cursor.
+
+## Layout
+
+```
+clinicflow/backend     FastAPI app, prompts, metrics, MCP server, tests
+clinicflow/evals       Dictations, judge, report
+clinicflow/frontend    React app, demo rules, browser tests
 ```

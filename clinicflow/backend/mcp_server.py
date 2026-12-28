@@ -193,6 +193,8 @@ def run_stdio():
                 "error": {"code": -32700, "message": f"Parse error: {exc}"},
             }
         else:
+            if "id" not in request:
+                continue  # a notification, which must not be answered
             response = handle_request(request)
         print(json.dumps(response), flush=True)
 

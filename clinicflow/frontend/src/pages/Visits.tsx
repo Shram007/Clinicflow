@@ -1,121 +1,44 @@
-// import MainNav from "@/components/MainNav";
-// import PageContainer from "@/components/PageContainer";
-// import VisitCard from "@/components/VisitCard";
-
-// // TODO: Replace with real data from backend
-// const mockVisits = [
-//   {
-//     id: 1,
-//     title: "Annual Physical - John Smith",
-//     date: "2024-01-15",
-//     summary: "Patient presented for annual physical examination. Vitals within normal range. Discussed medication adherence and lifestyle modifications. Labs ordered for follow-up.",
-//   },
-//   {
-//     id: 2,
-//     title: "Follow-up Consultation - Sarah Johnson",
-//     date: "2024-01-14",
-//     summary: "Follow-up visit for hypertension management. Blood pressure improved since last visit. Patient tolerating current medication well. Continue current treatment plan.",
-//   },
-//   {
-//     id: 3,
-//     title: "Urgent Care - Michael Brown",
-//     date: "2024-01-13",
-//     summary: "Patient presented with acute upper respiratory symptoms. Physical examination revealed mild throat inflammation. Prescribed symptomatic treatment and advised rest.",
-//   },
-//   {
-//     id: 4,
-//     title: "Diabetes Review - Emma Davis",
-//     date: "2024-01-12",
-//     summary: "Quarterly diabetes management review. HbA1c levels stable. Patient reports good compliance with diet and exercise regimen. Renewed prescriptions and scheduled next review.",
-//   },
-// ];
-
-// const Visits = () => {
-//   return (
-//     <div className="min-h-screen bg-background">
-//       <MainNav />
-      
-//       <PageContainer>
-//         <div className="space-y-6">
-//           <div className="space-y-2">
-//             <h1 className="text-3xl md:text-4xl font-bold tracking-tight">
-//               Patient Visits
-//             </h1>
-//             <p className="text-muted-foreground">
-//               View and manage your clinical visit documentation
-//             </p>
-//           </div>
-
-//           <div className="grid gap-4 md:grid-cols-2">
-//             {mockVisits.map((visit) => (
-//               <VisitCard
-//                 key={visit.id}
-//                 title={visit.title}
-//                 date={visit.date}
-//                 summary={visit.summary}
-//               />
-//             ))}
-//           </div>
-//         </div>
-//       </PageContainer>
-//     </div>
-//   );
-// };
-
-// export default Visits;
-
 import { useEffect, useState } from "react";
-import { getJson } from "@/lib/api";
-import PageContainer from "@/components/PageContainer";
-import VisitCard from "@/components/VisitCard";
+import { Link } from "react-router";
 
-type VisitSummary = {
-  id: number;
-  title: string;
-  date: string;
-  summary: string;
-};
+import { formatDate } from "@/components/NoteView";
+import { listVisits } from "@/lib/api";
+import type { VisitSummary } from "@/lib/types";
 
-const Visits = () => {
-  const [visits, setVisits] = useState<VisitSummary[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+export function Visits() {
+  const [visits, setVisits] = useState<VisitSummary[] | null>(null);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    async function loadVisits() {
-      try {
-        const data = await getJson<VisitSummary[]>("/api/visits");
-        setVisits(data);
-      } catch (err: any) {
-        setError(err?.message ?? "Unknown error");
-      } finally {
-        setLoading(false);
-      }
-    }
-    loadVisits();
+    listVisits().then(
+      (list) => setVisits([...list].reverse()),
+      () => setFailed(true),
+    );
   }, []);
 
   return (
-    <PageContainer>
-      <h1 className="text-2xl font-semibold mb-2">Visits</h1>
-      <p className="text-sm text-slate-600 mb-4">Recent ClinicFlow notes</p>
-
-      {loading && <p>Loading visits...</p>}
-      {error && <p className="text-red-600">Error: {error}</p>}
-
-      <div className="space-y-3">
-        {visits.map((visit) => (
-          <VisitCard
-            key={visit.id}
-            id={visit.id}
-            title={visit.title}
-            date={visit.date}
-            summary={visit.summary}
-          />
+    <>
+      <h1 className="gradient-text w-fit text-3xl font-bold tracking-tight sm:text-4xl">Visits</h1>
+      {failed && (
+        <p role="alert" className="mt-6 text-destructive">
+          The visits couldn't be loaded. Reload the page to try again.
+        </p>
+      )}
+      {!visits && !failed && <p className="mt-6 text-muted-foreground">Loading…</p>}
+      <ul className="mt-6 grid gap-4 md:grid-cols-2">
+        {visits?.map(({ id, title, date, summary }) => (
+          <li key={id}>
+            <Link
+              to={`/visits/${id}`}
+              className="card-shadow block h-full rounded-lg border bg-card p-5 transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <h2 className="text-lg font-semibold leading-snug">{title}</h2>
+              <p className="mt-1 text-sm text-muted-foreground">{formatDate(date)}</p>
+              <p className="mt-3 leading-relaxed">{summary}</p>
+            </Link>
+          </li>
         ))}
-      </div>
-    </PageContainer>
+      </ul>
+    </>
   );
-};
-
-export default Visits;
+}

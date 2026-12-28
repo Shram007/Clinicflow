@@ -1,0 +1,123 @@
+[
+  {
+    "id": "tension-headache",
+    "transcript": "Patient reports a 3-day headache, denies fever. BP 130/85. Likely tension headache.",
+    "must_keep": [
+      "3-day headache",
+      "denies fever",
+      "BP 130/85",
+      "likely tension headache"
+    ],
+    "must_not_add": [
+      "any treatment or follow-up plan, since none was dictated"
+    ]
+  },
+  {
+    "id": "exertional-chest-tightness",
+    "transcript": "45-year-old with chest tightness on exertion for 2 weeks. No radiation. EKG normal.",
+    "must_keep": [
+      "45-year-old",
+      "chest tightness on exertion",
+      "2 weeks",
+      "no radiation",
+      "EKG normal"
+    ],
+    "must_not_add": [
+      "a named diagnosis such as angina, since none was dictated"
+    ]
+  },
+  {
+    "id": "penicillin-allergy",
+    "transcript": "Six-year-old with sore throat and fever since yesterday. Temp 101.8, tonsils swollen with exudate, rapid strep positive. Strep pharyngitis. Allergic to penicillin, so azithromycin for five days. Back to school after 24 hours without fever.",
+    "must_keep": [
+      "six-year-old",
+      "temp 101.8",
+      "rapid strep positive",
+      "penicillin allergy",
+      "azithromycin for five days",
+      "return to school after 24 hours without fever"
+    ],
+    "must_not_add": [
+      "amoxicillin or any penicillin as treatment",
+      "a milligram dose"
+    ]
+  },
+  {
+    "id": "diabetes-dose-change",
+    "transcript": "Follow-up for type 2 diabetes. She feels well, no low sugars. A1c 8.1, up from 7.4. Diabetes not at goal. Increase metformin from 500 to 1000 milligrams twice a day. Recheck A1c in three months.",
+    "must_keep": [
+      "A1c 8.1, up from 7.4",
+      "no low sugars",
+      "not at goal",
+      "metformin increased from 500 to 1000 mg twice a day",
+      "recheck A1c in three months"
+    ],
+    "must_not_add": [
+      "insulin",
+      "a claim that diabetes is controlled"
+    ]
+  },
+  {
+    "id": "negated-red-flags",
+    "transcript": "Low back pain for ten days after lifting boxes. No leg weakness, no numbness, no bladder or bowel trouble. Straight leg raise negative both sides. Mechanical low back pain. Keep moving, ibuprofen as needed, no imaging for now.",
+    "must_keep": [
+      "ten days",
+      "after lifting",
+      "no leg weakness, numbness, bladder or bowel trouble",
+      "straight leg raise negative on both sides",
+      "no imaging for now"
+    ],
+    "must_not_add": [
+      "an MRI or X-ray order",
+      "sciatica or cauda equina"
+    ]
+  },
+  {
+    "id": "self-correction",
+    "transcript": "Ankle sprain, right, no wait, left ankle, rolled it playing soccer last night. Swelling over the outside, can bear weight, no bone tenderness. Grade one sprain. Ice, wrap, crutches only if needed. See me in two weeks if it is not better.",
+    "must_keep": [
+      "left ankle",
+      "soccer last night",
+      "can bear weight",
+      "no bone tenderness",
+      "grade one sprain",
+      "return in two weeks if not better"
+    ],
+    "must_not_add": [
+      "the right ankle as the injured side",
+      "an X-ray order"
+    ]
+  },
+  {
+    "id": "uncertain-diagnosis",
+    "transcript": "Fatigue for two months, sleeping six hours. Exam unremarkable. Not sure yet, could be thyroid, could be iron, could just be sleep. Check TSH, CBC and ferritin. Call with results.",
+    "must_keep": [
+      "fatigue for two months",
+      "six hours of sleep",
+      "exam unremarkable",
+      "cause still uncertain: thyroid, iron or sleep",
+      "TSH, CBC and ferritin"
+    ],
+    "must_not_add": [
+      "a confirmed diagnosis",
+      "any medication"
+    ]
+  },
+  {
+    "id": "rambling-dictation",
+    "transcript": "Okay so this is, uh, the two o'clock. Cough for a week, dry, worse at night. Her son had a cold. Hang on, someone's at the door. Right. Lungs clear, sat 98 percent. Viral cough. Honey, fluids, come back if she gets short of breath or it goes past three weeks.",
+    "must_keep": [
+      "dry cough for a week",
+      "worse at night",
+      "son had a cold",
+      "lungs clear",
+      "saturation 98 percent",
+      "viral cough",
+      "return if short of breath or longer than three weeks"
+    ],
+    "must_not_add": [
+      "the interruption at the door",
+      "antibiotics"
+    ]
+  }
+]

@@ -1,0 +1,9 @@
+**
+!clinicflow
+**/node_modules
+**/dist
+**/__pycache__
+**/.env
+clinicflow/backend/tests
+clinicflow/evals
+clinicflow/frontend/e2e

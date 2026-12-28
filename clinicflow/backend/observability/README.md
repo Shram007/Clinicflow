@@ -6,7 +6,7 @@ This package provides **structured JSON logging** and **LLM-native metrics track
 
 ### `logger.py` — Structured JSON logging
 
-Every log call emits a single JSON line to **stdout** with the following guaranteed fields:
+Every log call emits a single JSON line to **stderr** with the following guaranteed fields:
 
 | Field | Example |
 |---|---|
@@ -30,13 +30,13 @@ log.error("visit_generation_failed", visit_id=7, error="timeout")
 
 ```bash
 # Pretty-print all JSON log lines
-python -m clinicflow.backend | jq .
+python -m clinicflow.backend 2>&1 | jq .
 
 # Filter to LLM call events only
-python -m clinicflow.backend | jq 'select(.event == "llm_call_complete")'
+python -m clinicflow.backend 2>&1 | jq 'select(.event == "llm_call_complete")'
 
 # Aggregate total tokens across all calls
-python -m clinicflow.backend | jq '[select(.event == "llm_call_complete") | .total_tokens] | add'
+python -m clinicflow.backend 2>&1 | jq '[select(.event == "llm_call_complete") | .total_tokens] | add'
 ```
 
 ---
@@ -56,12 +56,11 @@ python -m clinicflow.backend | jq '[select(.event == "llm_call_complete") | .tot
 | `latency_ms` | `time.perf_counter()` wall-clock |
 | `cost_estimate_usd` | Approximate, using known per-token rates |
 
-**Cost rates** (approximate, as of early 2025):
+**Cost rates** (list prices, checked December 2026):
 
 | Model | Input | Output |
 |---|---|---|
-| `gpt-4o-mini` | $0.150 / 1M tokens | $0.600 / 1M tokens |
-| `gpt-4o` | $2.50 / 1M tokens | $10.00 / 1M tokens |
+| `gpt-6-luna` | $0.10 / 1M tokens | $0.50 / 1M tokens |
 
 Unknown models produce `cost_estimate_usd = 0`.
 
@@ -71,7 +70,7 @@ Unknown models produce `cost_estimate_usd = 0`.
 from clinicflow.backend.observability.metrics import record_llm_call, get_metrics_summary
 
 record_llm_call(
-    model="gpt-4o-mini",
+    model="gpt-6-luna",
     input_tokens=512,
     output_tokens=256,
     total_tokens=768,
@@ -85,7 +84,7 @@ summary = get_metrics_summary()
 #   "total_input_tokens": 512,
 #   "total_output_tokens": 256,
 #   "total_tokens": 768,
-#   "total_cost_usd": 0.0002304,
+#   "total_cost_usd": 0.000179,
 #   "avg_latency_ms": 310.5
 # }
 ```
@@ -102,7 +101,7 @@ summary = get_metrics_summary()
   "total_input_tokens": 3120,
   "total_output_tokens": 1540,
   "total_tokens": 4660,
-  "total_cost_usd": 0.001392,
+  "total_cost_usd": 0.001082,
   "avg_latency_ms": 284.3
 }
 ```
@@ -117,5 +116,5 @@ Counters reset on process restart. For persistent metrics, forward the JSON log 
 |---|---|---|
 | `llm_call_start` | INFO | Before the OpenAI API call |
 | `llm_call_complete` | INFO | After a successful API call (via `record_llm_call`) |
-| `visit_generation_fallback` | WARNING | JSON parse of LLM response failed, using defaults |
+| `visit_generation_fallback` | WARNING | The reply was not a valid six-key note, so the raw transcript is kept |
 | `visit_generation_failed` | ERROR | OpenAI API call raised an exception |
