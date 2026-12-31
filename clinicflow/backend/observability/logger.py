@@ -6,10 +6,10 @@ Usage::
     from clinicflow.backend.observability.logger import get_logger
 
     log = get_logger()
-    log.info("llm_call_complete", visit_id=42, model="gpt-4o-mini", latency_ms=312.4)
+    log.info("llm_call_complete", visit_id=42, model="gpt-6-luna", latency_ms=312.4)
     log.error("visit_generation_failed", visit_id=42, error="timeout")
 
-Every call emits a single JSON line to stdout with at minimum::
+Every call emits a single JSON line to stderr with at minimum::
 
     {
       "timestamp": "2024-01-15T10:30:00.123456",
@@ -23,11 +23,11 @@ Reading the logs
 ----------------
 Pipe the application output through ``jq`` for pretty-printing::
 
-    python -m clinicflow.backend | jq .
+    python -m clinicflow.backend 2>&1 | jq .
 
 Or filter by event::
 
-    python -m clinicflow.backend | jq 'select(.event == "llm_call_complete")'
+    python -m clinicflow.backend 2>&1 | jq 'select(.event == "llm_call_complete")'
 """
 
 import json
@@ -35,7 +35,6 @@ import logging
 import sys
 from datetime import datetime, timezone
 from typing import Any
-
 
 _SERVICE_NAME = "clinicflow"
 
@@ -97,7 +96,7 @@ def get_logger(name: str = _SERVICE_NAME) -> _StructuredAdapter:
     base_logger = logging.getLogger(name)
 
     if not base_logger.handlers:
-        handler = logging.StreamHandler(sys.stdout)
+        handler = logging.StreamHandler(sys.stderr)  # stdout belongs to the MCP server
         handler.setFormatter(_JsonFormatter())
         base_logger.addHandler(handler)
         base_logger.setLevel(logging.DEBUG)

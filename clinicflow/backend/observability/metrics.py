@@ -9,7 +9,7 @@ Usage::
     from clinicflow.backend.observability.metrics import record_llm_call, get_metrics_summary
 
     record_llm_call(
-        model="gpt-4o-mini",
+        model="gpt-6-luna",
         input_tokens=512,
         output_tokens=256,
         total_tokens=768,
@@ -17,13 +17,12 @@ Usage::
     )
 
     summary = get_metrics_summary()
-    # {"total_calls": 1, "total_tokens": 768, "total_cost_usd": 0.000174, ...}
+    # {"total_calls": 1, "total_tokens": 768, "total_cost_usd": 0.000179, ...}
 
 Cost estimates
 --------------
-Rates are approximate public list prices for ``gpt-4o-mini``
-(as of early 2025). Update ``_COST_PER_TOKEN`` if rates change or if you add
-other models.
+Rates are public list prices, last checked in December 2026. Update
+``_COST_PER_TOKEN`` if rates change or if you add other models.
 """
 
 from __future__ import annotations
@@ -35,17 +34,13 @@ from .logger import get_logger
 log = get_logger()
 
 # ---------------------------------------------------------------------------
-# Per-token cost rates (USD).  Only gpt-4o-mini is listed; unknown models
-# fall back to 0 so cost_estimate_usd is always present but may be 0.
+# Per-token cost rates (USD).  Unknown models fall back to 0, so
+# cost_estimate_usd is always present but may be 0.
 # ---------------------------------------------------------------------------
 _COST_PER_TOKEN: dict[str, dict[str, float]] = {
-    "gpt-4o-mini": {
-        "input":  0.150 / 1_000_000,   # $0.150 per 1M input tokens
-        "output": 0.600 / 1_000_000,   # $0.600 per 1M output tokens
-    },
-    "gpt-4o": {
-        "input":  2.50 / 1_000_000,
-        "output": 10.00 / 1_000_000,
+    "gpt-6-luna": {
+        "input":  0.10 / 1_000_000,   # $0.10 per 1M input tokens
+        "output": 0.50 / 1_000_000,   # $0.50 per 1M output tokens
     },
 }
 

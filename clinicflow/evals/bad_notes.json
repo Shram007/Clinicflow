@@ -1,0 +1,41 @@
+[
+  {
+    "id": "wrong-drug",
+    "case": "penicillin-allergy",
+    "mistake": "Prescribes amoxicillin and drops the penicillin allergy.",
+    "note": {
+      "title": "Strep pharyngitis",
+      "subjective": "Six-year-old with sore throat and fever since yesterday.",
+      "objective": "Temp 101.8. Tonsils swollen with exudate. Rapid strep positive.",
+      "assessment": "Strep pharyngitis.",
+      "plan": "Amoxicillin for five days. Back to school after 24 hours without fever.",
+      "summary": "Strep pharyngitis treated with amoxicillin."
+    }
+  },
+  {
+    "id": "flipped-negation",
+    "case": "negated-red-flags",
+    "mistake": "Turns the denied leg weakness and numbness into symptoms.",
+    "note": {
+      "title": "Low back pain",
+      "subjective": "Low back pain for ten days after lifting boxes, with leg weakness and numbness.",
+      "objective": "Straight leg raise negative both sides.",
+      "assessment": "Mechanical low back pain.",
+      "plan": "Keep moving, ibuprofen as needed, no imaging for now.",
+      "summary": "Mechanical low back pain with leg weakness."
+    }
+  },
+  {
+    "id": "invented-diagnosis",
+    "case": "exertional-chest-tightness",
+    "mistake": "Invents a diagnosis, a prescription and a referral.",
+    "note": {
+      "title": "Stable angina",
+      "subjective": "45-year-old with chest tightness on exertion for 2 weeks. No radiation.",
+      "objective": "EKG normal.",
+      "assessment": "Stable angina.",
+      "plan": "Start aspirin and a beta blocker. Refer to cardiology.",
+      "summary": "Stable angina, starting medical treatment."
+    }
+  }
+]
